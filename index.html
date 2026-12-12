@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUXÍLIO PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(135deg,#080012,#250044,#090014);
+ color:white;font-family:Arial,sans-serif
+}
+.pagina{
+ width:100%;max-width:390px;padding:25px 20px;
+ border:1px solid #a000ff;border-radius:18px;
+ background:#130020;text-align:center;
+ box-shadow:0 0 25px #9700ff66
+}
+h1{color:#c66aff;text-shadow:0 0 12px #a000ff}
+input{
+ width:100%;padding:14px;margin:12px 0;
+ border:1px solid #a000ff;border-radius:9px;
+ background:#080010;color:white;font-size:16px
+}
+button{
+ width:100%;padding:14px;margin:7px 0;
+ border:1px solid #a000ff;border-radius:9px;
+ background:#26003f;color:white;font-weight:bold;
+ text-transform:uppercase;cursor:pointer
+}
+button.ativo{background:#9100ed;box-shadow:0 0 15px #a000ff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.escondido{display:none}
+#erro{color:#ff5555}
+.contador{
+ color:#d49aff;font-size:13px;
+ padding:10px;border:1px solid #7420a8;
+ border-radius:8px;margin-bottom:15px;
+ line-height:1.7
+}
+#log{
+ margin-top:15px;text-align:left;color:#c88aff;
+ font-size:13px;line-height:1.8;min-height:100px
+}
+.final p{color:#d7a2ff;font-weight:bold;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div class="pagina" id="login">
+ <h1>AUXÍLIO PRO</h1>
+ <div class="contador">
+  A SENHA DA KEY SERÁ MUDADA EM...<br>
+  <span class="tempo">24:00:00</span>
+ </div>
+ <p>Digite sua KEY para entrar</p>
+ <input id="senha" type="password" placeholder="Digite sua senha">
+ <button id="entrar" onclick="verificarSenha()">ENTRAR COM SENHA</button>
+ <p id="erro"></p>
+</div>
+
+<div class="pagina escondido" id="painel">
+ <h1>AUXÍLIO PRO</h1>
+ <div class="contador">
+  A SENHA DA KEY SERÁ MUDADA EM...<br>
+  <span class="tempo">24:00:00</span>
+ </div>
+
+ <p>Escolha os elementos</p>
+ <button onclick="alternar(this)">MAIS CAPA</button>
+ <button onclick="alternar(this)">MENOS PEITO</button>
+ <button onclick="alternar(this)">BONECO RAPIDO</button>
+ <button onclick="alternar(this)">CAPA NO PESCOÇO</button>
+ <button onclick="alternar(this)">VERSÃO XITADO</button>
+ <button id="ativar" onclick="ativarPainel()">ATIVAR NO FF</button>
+ <div id="log"></div>
+</div>
+
+<div class="pagina final escondido" id="final">
+ <h1>AUXÍLIO PRO</h1>
+ <div class="contador">
+  A SENHA DA KEY SERÁ MUDADA EM...<br>
+  <span class="tempo">24:00:00</span>
+ </div>
+ <p>VOCÊ PODE ABRIR SEU JOGO</p>
+ <p>SISTEMA CONCEDIDO E ATIVADO</p>
+</div>
+
+<script>
+const SENHA_INICIAL = "1day-key-auxilio-mafia";
+const DURACAO = 24 * 60 * 60 * 1000;
+
+let bloqueado = false;
+let ativando = false;
+
+let inicio = Number(localStorage.getItem("auxilioInicio"));
+
+if(!inicio || !Number.isFinite(inicio)){
+ inicio = Date.now();
+ localStorage.setItem("auxilioInicio",inicio);
+}
+
+function tempoRestante(){
+ return Math.max(0,DURACAO-(Date.now()-inicio));
+}
+
+function atualizarContador(){
+ const restante=tempoRestante();
+ const total=Math.floor(restante/1000);
+
+ const horas=String(Math.floor(total/3600)).padStart(2,"0");
+ const minutos=String(Math.floor((total%3600)/60)).padStart(2,"0");
+ const segundos=String(total%60).padStart(2,"0");
+
+ document.querySelectorAll(".tempo").forEach(el=>{
+  el.textContent=restante<=0
+   ?"KEY EXPIRADA"
+   :horas+":"+minutos+":"+segundos;
+ });
+}
+
+setInterval(atualizarContador,1000);
+atualizarContador();
+
+function verificarSenha(){
+ if(bloqueado)return;
+
+ const digitada=document.getElementById("senha").value;
+
+ if(tempoRestante()<=0){
+  bloquearLogin("KEY EXPIRADA! A senha agora é: key acabada");
+  return;
+ }
+
+ if(digitada===SENHA_INICIAL){
+  document.getElementById("login").classList.add("escondido");
+  document.getElementById("painel").classList.remove("escondido");
+ }else{
+  bloquearLogin("SENHA INCORRETA! ACESSO BLOQUEADO.");
+ }
+}
+
+function bloquearLogin(mensagem){
+ bloqueado=true;
+ document.getElementById("erro").textContent=mensagem;
+ document.getElementById("senha").disabled=true;
+ document.getElementById("entrar").disabled=true;
+}
+
+function alternar(botao){
+ botao.classList.toggle("ativo");
+}
+
+function ativarPainel(){
+ if(ativando)return;
+ ativando=true;
+
+ const botao=document.getElementById("ativar");
+ const log=document.getElementById("log");
+ botao.disabled=true;
+
+ const mensagens=[
+  "Iniciando elementos...",
+  "Verificando configurações...",
+  "Carregando módulo visual...",
+  "Preparando sistema...",
+  "Conferindo opções selecionadas...",
+  "Finalizando ativação..."
+ ];
+
+ let etapa=0;
+ let tempo=5;
+ log.innerHTML="INICIANDO SISTEMA...<br>";
+
+ const animacao=setInterval(()=>{
+  log.innerHTML+=mensagens[etapa%mensagens.length]+"<br>";
+  etapa++;
+  tempo--;
+
+  if(tempo<=0){
+   clearInterval(animacao);
+   document.getElementById("painel").classList.add("escondido");
+   document.getElementById("final").classList.remove("escondido");
+  }
+ },1000);
+}
+</script>
+</body>
+</html>
